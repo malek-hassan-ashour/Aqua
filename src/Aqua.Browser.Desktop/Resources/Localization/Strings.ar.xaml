@@ -1,0 +1,106 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="App.Name">Aqua</sys:String>
+    <sys:String x:Key="Nav.Back">رجوع (Alt+Left)</sys:String>
+    <sys:String x:Key="Nav.Forward">تقدم (Alt+Right)</sys:String>
+    <sys:String x:Key="Nav.Reload">إعادة التحميل (Ctrl+R)</sys:String>
+    <sys:String x:Key="Nav.Home">الصفحة الرئيسية (صفحة التبويب الجديد)</sys:String>
+    <sys:String x:Key="Nav.Bookmark">حفظ هذه الصفحة في المفضلة</sys:String>
+    <sys:String x:Key="Nav.Shield">Aqua Shield</sys:String>
+    <sys:String x:Key="Nav.Translate">ترجمة النص المحدد</sys:String>
+    <sys:String x:Key="Nav.Reader">وضع القراءة (Ctrl+Alt+R)</sys:String>
+    <sys:String x:Key="Nav.Dashboard">لوحة الحماية (إحصائيات Aqua Shield)</sys:String>
+    <sys:String x:Key="Nav.Research">بحث - الحفاظ على البحار</sys:String>
+    <sys:String x:Key="Nav.Design">إلهام التصميم</sys:String>
+    <sys:String x:Key="Nav.Tech">أخبار التقنية</sys:String>
+    <sys:String x:Key="Nav.Workspace">مساحة العمل</sys:String>
+
+    <!--  Sidebar short labels  -->
+    <sys:String x:Key="Sidebar.Home">الرئيسية</sys:String>
+    <sys:String x:Key="Sidebar.Dashboard">لوحة التحكم</sys:String>
+    <sys:String x:Key="Sidebar.Research">بحث - الحفاظ على البحار</sys:String>
+    <sys:String x:Key="Sidebar.Design">إلهام التصميم</sys:String>
+    <sys:String x:Key="Sidebar.Tech">أخبار التقنية</sys:String>
+    <sys:String x:Key="Sidebar.Workspace">مساحة العمل</sys:String>
+
+    <sys:String x:Key="Tabs.New">تبويب جديد</sys:String>
+    <sys:String x:Key="Tabs.Close">إغلاق التبويب</sys:String>
+    <sys:String x:Key="Sidebar.Toggle">طي أو توسيع الشريط الجانبي</sys:String>
+    <sys:String x:Key="Nav.History">السجل (Ctrl+H)</sys:String>
+    <sys:String x:Key="Nav.Downloads">التنزيلات (Ctrl+J)</sys:String>
+    <sys:String x:Key="Nav.Theme">المظهر الفاتح / الداكن</sys:String>
+    <sys:String x:Key="Shield.Badge">Aqua Shield - المحجوب في هذه الجلسة</sys:String>
+    <sys:String x:Key="Status.Loading">جارٍ التحميل...</sys:String>
+    <sys:String x:Key="Status.Ready">جاهز - Aqua Shield يقوم بتصفية هذه الجلسة.</sys:String>
+    <sys:String x:Key="Status.DarkTheme">المظهر الداكن</sys:String>
+    <sys:String x:Key="Status.LightTheme">المظهر الفاتح</sys:String>
+    <sys:String x:Key="Connection.Secure">الاتصال مشفر (HTTPS)</sys:String>
+    <sys:String x:Key="Connection.Insecure">الاتصال غير مشفر</sys:String>
+
+    <!--  Settings & Shield  -->
+    <sys:String x:Key="Settings.Title">الحماية والإعدادات</sys:String>
+    <sys:String x:Key="Settings.Language">اللغة</sys:String>
+    <sys:String x:Key="Settings.Appearance">المظهر</sys:String>
+    <sys:String x:Key="Settings.Arabic">العربية</sys:String>
+    <sys:String x:Key="Settings.English">English</sys:String>
+    <sys:String x:Key="Settings.ShieldHeader">حماية AQUA SHIELD</sys:String>
+    <sys:String x:Key="Settings.ShieldDesc">الوضع المتوازن يحجب الإعلانات والمتتبعات مع الحفاظ على عمل المواقع. الوضع الصارم يحجب سكربتات التتبع الأولى وقد يؤثر على بعض المواقع.</sys:String>
+    <sys:String x:Key="Settings.ProtectionLevel">مستوى الحماية</sys:String>
+    <sys:String x:Key="Settings.Balanced">متوازن</sys:String>
+    <sys:String x:Key="Settings.Strict">صارم</sys:String>
+    <sys:String x:Key="Settings.BlockAds">حجب الإعلانات (EasyList + القائمة المدمجة)</sys:String>
+    <sys:String x:Key="Settings.BlockTrackers">حجب المتتبعات (EasyPrivacy)</sys:String>
+    <sys:String x:Key="Settings.WarnThreats">التحذير من المواقع الضارة المعروفة</sys:String>
+    <sys:String x:Key="Settings.UpdateLists">تحديث قوائم الفلاتر الآن</sys:String>
+    <sys:String x:Key="Settings.ExceptionsHeader">استثناءات المواقع</sys:String>
+    <sys:String x:Key="Settings.BrowsingHeader">التصفح</sys:String>
+    <sys:String x:Key="Settings.SearchEngine">محرك البحث</sys:String>
+    <sys:String x:Key="Settings.RestoreTabs">إعادة فتح التبويبات عند بدء التشغيل</sys:String>
+    <sys:String x:Key="Settings.AskDownload">السؤال عن مكان حفظ كل تنزيل</sys:String>
+    <sys:String x:Key="Settings.TranslationHeader">الترجمة (عبر الإنترنت)</sys:String>
+    <sys:String x:Key="Settings.TranslationDesc">تقوم الترجمة بإرسال النص المحدد فقط إلى المزود أدناه. لا يتم تضمين أي مفتاح API داخل التطبيق.</sys:String>
+    <sys:String x:Key="Settings.TranslateInto">الترجمة إلى</sys:String>
+    <sys:String x:Key="Settings.TestConnection">اختبار الاتصال</sys:String>
+    <sys:String x:Key="Settings.PrivacyHeader">الخصوصية</sys:String>
+    <sys:String x:Key="Settings.ClearHistory">مسح السجل</sys:String>
+    <sys:String x:Key="Settings.ClearDownloads">مسح سجل التنزيلات</sys:String>
+    <sys:String x:Key="Settings.ClearSiteData">مسح بيانات المواقع</sys:String>
+    <sys:String x:Key="Settings.PrivacyDesc">مسح بيانات المواقع يزيل ملفات الارتباط والذاكرة المؤقتة للملف الحالي. التبويبات الخاصة لا تحفظ السجل.</sys:String>
+
+
+    <!--  Bookmarks  -->
+    <sys:String x:Key="Settings.BookmarksHeader">المفضلة</sys:String>
+    <sys:String x:Key="Settings.BookmarksDesc">التصدير يحفظ كل المفضلة والمجلدات في ملف قياسي بصيغة Netscape يمكن استيراده في المتصفحات الأخرى. الاستيراد يقرأ نفس الصيغة ويتجاهل الروابط غير الآمنة.</sys:String>
+    <sys:String x:Key="Settings.ExportBookmarks">تصدير المفضلة</sys:String>
+    <sys:String x:Key="Settings.ImportBookmarks">استيراد المفضلة</sys:String>
+    <sys:String x:Key="Settings.BookmarksExported">تم تصدير {0} عنصرًا إلى {1}</sys:String>
+    <sys:String x:Key="Settings.BookmarksImported">تم استيراد {0} عنصرًا وتجاهل {1}</sys:String>
+    <sys:String x:Key="Settings.BookmarksFailed">تعذّر استخدام ملف المفضلة: {0}</sys:String>
+    <sys:String x:Key="Settings.EngineNative">المحرك: brave/adblock-rust (أصلي)</sys:String>
+    <sys:String x:Key="Settings.EngineManaged">المحرك: المحرك المدمج - لم يتم تحميل المكتبة الأصلية</sys:String>
+
+    <!--  About / Ownership  -->
+    <sys:String x:Key="Settings.AboutHeader">حول التطبيق وحقوق الملكية</sys:String>
+    <sys:String x:Key="Settings.AboutApp">متصفح Aqua — الإصدار 1.0.0</sys:String>
+    <sys:String x:Key="Settings.AboutCopyright">جميع الحقوق محفوظة © 2026 مالك عاشور (Malek Ashour).</sys:String>
+
+    <sys:String x:Key="History.Title">السجل</sys:String>
+    <sys:String x:Key="History.Clear">مسح الكل</sys:String>
+    <sys:String x:Key="History.Search">البحث في السجل (الرابط أو العنوان)</sys:String>
+    <sys:String x:Key="Downloads.Title">التنزيلات</sys:String>
+    <sys:String x:Key="Downloads.Clear">مسح القائمة</sys:String>
+    <sys:String x:Key="Translation.Title">الترجمة</sys:String>
+    <sys:String x:Key="Translation.Copy">نسخ</sys:String>
+    <sys:String x:Key="Translation.Original">النص الأصلي</sys:String>
+    <sys:String x:Key="Translation.Translated">النص المترجم</sys:String>
+    <sys:String x:Key="Reader.Title">وضع القراءة</sys:String>
+    <sys:String x:Key="Permission.Title">طلب إذن - Aqua</sys:String>
+    <sys:String x:Key="Permission.Remember">التذكر لهذا الموقع</sys:String>
+    <sys:String x:Key="Permission.Allow">السماح</sys:String>
+    <sys:String x:Key="Permission.Deny">رفض</sys:String>
+    <sys:String x:Key="Common.Close">إغلاق (Esc)</sys:String>
+    <sys:String x:Key="Common.Remove">إزالة</sys:String>
+    <sys:String x:Key="Common.Add">إضافة موقع</sys:String>
+    <sys:String x:Key="Common.Cancel">إلغاء</sys:String>
+</ResourceDictionary>

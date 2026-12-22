@@ -1,0 +1,15 @@
+[package]
+name = "aqua-adblock-ffi"
+version = "1.0.0"
+edition = "2021"
+license = "MPL-2.0"
+description = "Minimal C-ABI bridge exposing brave/adblock-rust to Aqua Browser (.NET/WPF)."
+
+[lib]
+name = "aqua_adblock_ffi"
+crate-type = ["cdylib"]
+
+[dependencies]
+# Verify exact latest compatible release on crates.io when building with cargo.
+adblock = "0.14"
+serde_json = "1"

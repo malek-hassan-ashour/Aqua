@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Aqua.Browser.Core/Aqua.Browser.Core.csproj" />
+    <Project Path="src/Aqua.Browser.Infrastructure/Aqua.Browser.Infrastructure.csproj" />
+    <Project Path="src/Aqua.Browser.Services/Aqua.Browser.Services.csproj" />
+    <Project Path="src/Aqua.Browser.Desktop/Aqua.Browser.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Aqua.Browser.Core.Tests/Aqua.Browser.Core.Tests.csproj" />
+    <Project Path="tests/Aqua.Browser.Services.Tests/Aqua.Browser.Services.Tests.csproj" />
+  </Folder>
+</Solution>

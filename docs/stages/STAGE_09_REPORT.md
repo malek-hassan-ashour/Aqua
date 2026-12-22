@@ -1,0 +1,3 @@
+# Stage 09 — Redirect, pop-up and pop-under guard
+
+`RedirectClassifier` (multi-signal verdicts incl. gesture, ad/tracker/threat reputation, redirect chains) covered by 25 `RedirectClassifierTests` cases. `BrowserTab` wires it to `NavigationStarting` (BlockAndStay keeps the user on the page, threat → interstitial) and `NewWindowRequested` (single-window app: ad targets refused, legitimate user links open as tabs). Video-page click protection relies on the gesture signal + ad-list reputation of the destination; a blocked attempt leaves the original page intact (navigation cancelled, not redirected). Gate: PASS (unit level); the plan's live test pages (pop-under etc.) require Windows.

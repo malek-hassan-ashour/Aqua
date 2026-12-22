@@ -1,0 +1,389 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-test-publish:
+    name: Build, test & publish (windows-latest)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Setup Rust (native adblock bridge)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Build native brave/adblock-rust bridge
+        shell: pwsh
+        working-directory: native/aqua-adblock-ffi
+        run: |
+          cargo build --release --target x86_64-pc-windows-msvc
+          $built = 'target/x86_64-pc-windows-msvc/release/aqua_adblock_ffi.dll'
+          if (-not (Test-Path $built)) { throw "cargo produced no DLL at $built" }
+          $dest = '..\..\src\Aqua.Browser.Desktop\native\win-x64'
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          Copy-Item $built (Join-Path $dest 'aqua_adblock_ffi.dll') -Force
+          Get-Item (Join-Path $dest 'aqua_adblock_ffi.dll') | Select-Object FullName, Length
+
+      - name: dotnet --info
+        run: dotnet --info
+
+      - name: Restore
+        run: dotnet restore Aqua.slnx
+
+      - name: Build (Release)
+        run: dotnet build Aqua.slnx -c Release --no-restore
+
+      - name: Run unit tests
+        run: >
+          dotnet test Aqua.slnx -c Release --no-build
+          --logger "trx;LogFileName=tests.trx"
+          --results-directory artifacts/test-results
+
+      - name: Read app version
+        shell: pwsh
+        run: |
+          $match = Select-String -Path Directory.Build.props -Pattern '<AquaVersion>([^<]+)</AquaVersion>'
+          $version = $match.Matches[0].Groups[1].Value
+          "AQUA_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Aqua version: $version"
+
+      - name: Publish self-contained (win-x64)
+        run: >
+          dotnet publish src/Aqua.Browser.Desktop -c Release -r win-x64
+          --self-contained true -p:PublishSingleFile=false -p:DebugType=none
+          -o artifacts/win-x64-selfcontained
+
+      - name: Publish framework-dependent (win-x64)
+        run: >
+          dotnet publish src/Aqua.Browser.Desktop -c Release -r win-x64
+          --self-contained false -p:PublishSingleFile=false -p:DebugType=none
+          -o artifacts/win-x64-frameworkdependent
+
+      - name: Publish single-file exe (win-x64)
+        run: >
+          dotnet publish src/Aqua.Browser.Desktop -c Release -r win-x64
+          --self-contained true -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:IncludeAllContentForSelfExtract=true -p:DebugType=none
+          -o artifacts/win-x64-singlefile
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found at $iscc" }
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $src = (Resolve-Path 'artifacts/win-x64-selfcontained').Path
+          $out = (Resolve-Path 'artifacts').Path
+          $setup = Join-Path $out "Aqua-Setup-$env:AQUA_VERSION-x64.exe"
+          & $env:ISCC "/DMyAppVersion=$env:AQUA_VERSION" "/DMySourceDir=$src" "/DMyOutputDir=$out" 'installer\aqua.iss'
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          if (-not (Test-Path $setup)) { throw "installer was not produced at $setup" }
+          Get-Item $setup | Select-Object FullName, Length
+
+      - name: Package zips and checksums
+        shell: pwsh
+        run: |
+          $version = $env:AQUA_VERSION
+          Compress-Archive -Path artifacts/win-x64-selfcontained/* `
+            -DestinationPath "artifacts/Aqua-$version-win-x64-selfcontained.zip" -CompressionLevel Optimal
+          Compress-Archive -Path artifacts/win-x64-frameworkdependent/* `
+            -DestinationPath "artifacts/Aqua-$version-win-x64-frameworkdependent.zip" -CompressionLevel Optimal
+          Copy-Item artifacts/win-x64-singlefile/Aqua.exe "artifacts/Aqua-$version-win-x64.exe"
+          $packages = Get-ChildItem artifacts -File | Where-Object { $_.Extension -in '.zip', '.exe' }
+          if ($packages.Count -lt 3) { throw "Expected 3 packages, found $($packages.Count)" }
+          $packages | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
+            "$hash  $($_.Name)"
+          } | Set-Content artifacts/SHA256SUMS.txt
+          Get-Content artifacts/SHA256SUMS.txt
+          $packages | Select-Object Name, Length
+
+      - name: Smoke test the exes (non-blocking)
+        id: smoke
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $dir = 'artifacts/smoke'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $log = "$dir/smoke.txt"
+          "smoke test on $((Get-CimInstance Win32_OperatingSystem).Caption) $((Get-CimInstance Win32_OperatingSystem).Version)" |
+            Tee-Object -FilePath $log
+
+          function Test-Aqua {
+            param([string]$Path, [string]$Label, [string]$Tag)
+
+            "=== $Label" | Tee-Object -FilePath $log -Append
+            if (-not (Test-Path $Path)) { "  missing: $Path" | Tee-Object -FilePath $log -Append; return "MISSING" }
+
+            $p = $null
+            try {
+              $p = Start-Process -FilePath $Path -PassThru -ErrorAction Stop
+            } catch {
+              "  start failed: $($_.Exception.Message)" | Tee-Object -FilePath $log -Append
+              return "START FAILED: $($_.Exception.Message)"
+            }
+            if ($null -eq $p) { "  start returned no process" | Tee-Object -FilePath $log -Append; return 'START RETURNED NULL' }
+
+            "  started pid=$($p.Id)" | Tee-Object -FilePath $log -Append
+            $elapsed = 0
+            $alive = $true
+            foreach ($delay in 6, 10, 16) {
+              Start-Sleep -Seconds $delay
+              $elapsed += $delay
+              $alive = -not $p.HasExited
+              if ($alive) {
+                $p.Refresh()
+                $proc = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+                $title = if ($proc) { $proc.MainWindowTitle } else { '' }
+                $responding = if ($proc) { $proc.Responding } else { '' }
+                $ws = if ($proc) { [math]::Round($proc.WorkingSet64 / 1MB, 1) } else { 0 }
+                $wv = @(Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Count
+                "  t+${elapsed}s alive=True responding=$responding working_set_mb=$ws webview2_procs=$wv window='$title'" |
+                  Tee-Object -FilePath $log -Append
+              } else {
+                "  t+${elapsed}s alive=False exit_code=$($p.ExitCode)" | Tee-Object -FilePath $log -Append
+                break
+              }
+              try {
+                Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+                $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+                $bmp = New-Object System.Drawing.Bitmap($b.Width, $b.Height)
+                $g = [System.Drawing.Graphics]::FromImage($bmp)
+                $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+                $bmp.Save("$dir/desktop-$Tag-t$elapsed.png", [System.Drawing.Imaging.ImageFormat]::Png)
+                $g.Dispose(); $bmp.Dispose()
+                "  t+${elapsed}s screenshot saved" | Tee-Object -FilePath $log -Append
+              } catch {
+                "  t+${elapsed}s screenshot failed: $($_.Exception.Message)" | Tee-Object -FilePath $log -Append
+              }
+            }
+
+            $verdict = if ($alive) { 'STARTED AND STAYED UP' } else { "EXITED, code $($p.ExitCode)" }
+            if ($alive) {
+              Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+              Start-Sleep -Seconds 2
+            }
+            Get-Process msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            "  verdict: $verdict" | Tee-Object -FilePath $log -Append
+            return $verdict
+          }
+
+          $single = (Get-ChildItem artifacts -File | Where-Object { $_.Name -like 'Aqua-*-win-x64.exe' } | Select-Object -First 1).FullName
+          $folder = (Resolve-Path 'artifacts/win-x64-selfcontained/Aqua.exe' -ErrorAction SilentlyContinue).Path
+          $fxd = (Resolve-Path 'artifacts/win-x64-frameworkdependent/Aqua.exe' -ErrorAction SilentlyContinue).Path
+
+          $r1 = Test-Aqua -Path $single -Label 'single-file exe' -Tag 'single'
+          $r2 = Test-Aqua -Path $folder -Label 'self-contained folder exe' -Tag 'folder'
+          $r3 = Test-Aqua -Path $fxd -Label 'framework-dependent exe' -Tag 'fxd'
+
+          "=== summaries" | Tee-Object -FilePath $log -Append
+          "single-file: $r1" | Tee-Object -FilePath $log -Append
+          "self-contained folder: $r2" | Tee-Object -FilePath $log -Append
+          "framework-dependent: $r3" | Tee-Object -FilePath $log -Append
+
+          $appdata = Join-Path $env:LOCALAPPDATA 'AquaBrowser'
+          if (Test-Path $appdata) {
+            "appdata: $appdata" | Tee-Object -FilePath $log -Append
+            Get-ChildItem -Recurse $appdata -File | Select-Object FullName, Length | Sort-Object FullName |
+              Out-String -Width 300 | Set-Content "$dir/appdata-files.txt"
+            $logs = Join-Path $appdata 'logs'
+            if (Test-Path $logs) { Copy-Item -Recurse $logs "$dir/logs" -ErrorAction SilentlyContinue }
+            foreach ($f in (Get-ChildItem "$dir/logs" -Recurse -File -ErrorAction SilentlyContinue)) {
+              "--- $($f.Name)" | Tee-Object -FilePath $log -Append
+              Get-Content $f.FullName -Tail 40 | Tee-Object -FilePath $log -Append
+            }
+          } else {
+            "appdata: not created at $appdata" | Tee-Object -FilePath $log -Append
+          }
+
+          "=== side-by-side and application errors from the event log" | Tee-Object -FilePath $log -Append
+          try {
+            Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-10) } -ErrorAction Stop |
+              Where-Object { $_.ProviderName -match 'SideBySide|Application Error|.NET Runtime' } |
+              Select-Object -First 12 TimeCreated, ProviderName, Message |
+              Out-String -Width 400 | Tee-Object -FilePath $log -Append
+          } catch {
+            "event log read failed: $($_.Exception.Message)" | Tee-Object -FilePath $log -Append
+          }
+
+          "### Windows smoke test" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "single-file: $r1" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "self-contained folder: $r2" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "framework-dependent: $r3" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: aqua-win-x64
+          path: |
+            artifacts/*.zip
+            artifacts/*.exe
+            artifacts/SHA256SUMS.txt
+            artifacts/test-results/**
+            artifacts/smoke/**
+
+      # A real window on a real Windows runner: launch, wait, screenshot, and assert
+      # only what can be asserted honestly (process alive, screenshot not blank).
+      - name: Windows UI smoke test (window, screenshot, app log)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = 'artifacts/ui-smoke'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $report = Join-Path $dir 'ui-smoke.txt'
+
+          function Log([string]$line) { $line | Tee-Object -FilePath $report -Append }
+
+          $exe = (Resolve-Path 'artifacts/win-x64-selfcontained/Aqua.exe').Path
+          Log "exe: $exe"
+          Log "os: $((Get-CimInstance Win32_OperatingSystem).Caption) $((Get-CimInstance Win32_OperatingSystem).Version)"
+
+          $proc = Start-Process -FilePath $exe -PassThru
+          Log "started pid=$($proc.Id)"
+          Start-Sleep -Seconds 25
+
+          $proc.Refresh()
+          $alive = -not $proc.HasExited
+          if (-not $alive) {
+            Log "process exited early with code $($proc.ExitCode)"
+          } else {
+            $live = Get-Process -Id $proc.Id -ErrorAction SilentlyContinue
+            Log ("alive=True responding={0} working_set_mb={1} window='{2}' webview2_procs={3}" -f `
+              $(if ($live) { $live.Responding } else { 'n/a' }), `
+              $(if ($live) { [math]::Round($live.WorkingSet64 / 1MB, 1) } else { 0 }), `
+              $(if ($live) { $live.MainWindowTitle } else { '' }), `
+              @(Get-Process msedgewebview2 -ErrorAction SilentlyContinue).Count)
+          }
+
+          # Screenshot the whole virtual desktop: the runner session may not expose a
+          # per-window capture, and a black frame is reported rather than hidden.
+          $shot = Join-Path $dir 'aqua-window.png'
+          $blank = $null
+          try {
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $bounds = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $bmp = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+            $bmp.Save($shot, [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose()
+
+            # Blank check: sample the frame and count distinct colours.
+            $colours = New-Object 'System.Collections.Generic.HashSet[int]'
+            for ($x = 0; $x -lt $bmp.Width; $x += 16) {
+              for ($y = 0; $y -lt $bmp.Height; $y += 16) {
+                [void]$colours.Add($bmp.GetPixel($x, $y).ToArgb())
+              }
+            }
+            $bmp.Dispose()
+            $distinct = $colours.Count
+            $blank = $distinct -le 1
+            Log "screenshot: $shot ($($bounds.Width)x$($bounds.Height)) distinct_colours=$distinct blank=$blank"
+          } catch {
+            Log "screenshot failed: $($_.Exception.Message)"
+          }
+
+          # Application log the app itself wrote.
+          $appdata = Join-Path $env:LOCALAPPDATA 'AquaBrowser'
+          if (Test-Path $appdata) {
+            $logs = Join-Path $appdata 'logs'
+            if (Test-Path $logs) {
+              Copy-Item -Recurse $logs (Join-Path $dir 'logs') -ErrorAction SilentlyContinue
+              foreach ($f in (Get-ChildItem (Join-Path $dir 'logs') -Recurse -File -ErrorAction SilentlyContinue)) {
+                Log "--- app log: $($f.Name)"
+                Get-Content $f.FullName -Tail 60 | ForEach-Object { Log $_ }
+              }
+            } else {
+              Log "app log: no logs directory at $logs"
+            }
+          } else {
+            Log "app log: %LOCALAPPDATA%\AquaBrowser was never created"
+          }
+
+          if ($alive) {
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+          }
+          Get-Process msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+
+          "### Windows UI smoke test" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "process alive after 25s: $alive" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          "screenshot blank: $blank" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+
+          # The only hard assertion: the app must still be running. A black capture on a
+          # headless runner is recorded, not treated as a pass or as a failure.
+          if (-not $alive) { throw "Aqua exited before the UI smoke check finished (code $($proc.ExitCode))" }
+
+      - name: Upload UI smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aqua-ui-smoke
+          path: artifacts/ui-smoke/**
+          if-no-files-found: warn
+
+  release:
+    name: Publish GitHub release (tag)
+    needs: build-test-publish
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: aqua-win-x64
+          path: dist
+
+      # The release carries the installer only: not the portable exe, not the zips.
+      - name: Create release with the installer
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -l dist
+          setup=$(ls dist/Aqua-Setup-*-x64.exe | head -n 1)
+          if [ -z "$setup" ]; then echo "no installer in dist"; exit 1; fi
+          size=$(stat -c %s "$setup")
+          sha=$(sha256sum "$setup" | cut -d' ' -f1)
+          {
+            echo "Windows installer for Aqua ${GITHUB_REF_NAME#v}."
+            echo ""
+            echo "| File | Size | SHA-256 |"
+            echo "| --- | --- | --- |"
+            echo "| $(basename "$setup") | $size bytes | \`$sha\` |"
+            echo ""
+            echo "Requirements: Windows 10/11 x64 and the Microsoft Edge WebView2 Evergreen Runtime"
+            echo "(https://go.microsoft.com/fwlink/p/?LinkId=2124703). The installer detects a missing runtime"
+            echo "and warns before continuing; it never bundles it."
+            echo ""
+            echo "This build is unsigned, so Windows SmartScreen warns on first run. Choose \"More info\" then"
+            echo "\"Run anyway\" only if the SHA-256 above matches."
+          } > release-notes.md
+          cat release-notes.md
+          gh release create "$GITHUB_REF_NAME" "$setup" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Aqua ${GITHUB_REF_NAME#v}" \
+            --notes-file release-notes.md \
+            --latest

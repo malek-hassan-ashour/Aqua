@@ -1,0 +1,106 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="App.Name">Aqua</sys:String>
+    <sys:String x:Key="Nav.Back">Back (Alt+Left)</sys:String>
+    <sys:String x:Key="Nav.Forward">Forward (Alt+Right)</sys:String>
+    <sys:String x:Key="Nav.Reload">Reload (Ctrl+R)</sys:String>
+    <sys:String x:Key="Nav.Home">Home (new tab page)</sys:String>
+    <sys:String x:Key="Nav.Bookmark">Bookmark this page</sys:String>
+    <sys:String x:Key="Nav.Shield">Aqua Shield</sys:String>
+    <sys:String x:Key="Nav.Translate">Translate selection</sys:String>
+    <sys:String x:Key="Nav.Reader">Reader Mode (Ctrl+Alt+R)</sys:String>
+    <sys:String x:Key="Nav.Dashboard">Shield dashboard (protection stats)</sys:String>
+    <sys:String x:Key="Nav.Research">Research - Sea Conservation</sys:String>
+    <sys:String x:Key="Nav.Design">Design Inspo</sys:String>
+    <sys:String x:Key="Nav.Tech">Tech News</sys:String>
+    <sys:String x:Key="Nav.Workspace">Workspace</sys:String>
+
+    <!--  Sidebar short labels  -->
+    <sys:String x:Key="Sidebar.Home">Home</sys:String>
+    <sys:String x:Key="Sidebar.Dashboard">Dashboard</sys:String>
+    <sys:String x:Key="Sidebar.Research">Research - Sea Conservation</sys:String>
+    <sys:String x:Key="Sidebar.Design">Design Inspo</sys:String>
+    <sys:String x:Key="Sidebar.Tech">Tech News</sys:String>
+    <sys:String x:Key="Sidebar.Workspace">Workspace</sys:String>
+
+    <sys:String x:Key="Tabs.New">New tab</sys:String>
+    <sys:String x:Key="Tabs.Close">Close tab</sys:String>
+    <sys:String x:Key="Sidebar.Toggle">Collapse / expand sidebar</sys:String>
+    <sys:String x:Key="Nav.History">History (Ctrl+H)</sys:String>
+    <sys:String x:Key="Nav.Downloads">Downloads (Ctrl+J)</sys:String>
+    <sys:String x:Key="Nav.Theme">Light / dark theme</sys:String>
+    <sys:String x:Key="Shield.Badge">Aqua Shield - blocked this session</sys:String>
+    <sys:String x:Key="Status.Loading">Loading...</sys:String>
+    <sys:String x:Key="Status.Ready">Ready - Aqua Shield is filtering this session.</sys:String>
+    <sys:String x:Key="Status.DarkTheme">Dark theme</sys:String>
+    <sys:String x:Key="Status.LightTheme">Light theme</sys:String>
+    <sys:String x:Key="Connection.Secure">Connection is encrypted (HTTPS)</sys:String>
+    <sys:String x:Key="Connection.Insecure">Not an encrypted connection</sys:String>
+
+    <!--  Settings & Shield  -->
+    <sys:String x:Key="Settings.Title">Protection and Settings</sys:String>
+    <sys:String x:Key="Settings.Language">Language</sys:String>
+    <sys:String x:Key="Settings.Appearance">Appearance</sys:String>
+    <sys:String x:Key="Settings.Arabic">العربية</sys:String>
+    <sys:String x:Key="Settings.English">English</sys:String>
+    <sys:String x:Key="Settings.ShieldHeader">AQUA SHIELD</sys:String>
+    <sys:String x:Key="Settings.ShieldDesc">Balanced blocks trackers and ads while keeping websites working. Strict also blocks first-party tracker scripts and may break some sites.</sys:String>
+    <sys:String x:Key="Settings.ProtectionLevel">Protection level</sys:String>
+    <sys:String x:Key="Settings.Balanced">Balanced</sys:String>
+    <sys:String x:Key="Settings.Strict">Strict</sys:String>
+    <sys:String x:Key="Settings.BlockAds">Block ads (EasyList + built-in list)</sys:String>
+    <sys:String x:Key="Settings.BlockTrackers">Block trackers (EasyPrivacy)</sys:String>
+    <sys:String x:Key="Settings.WarnThreats">Warn about known malicious sites</sys:String>
+    <sys:String x:Key="Settings.UpdateLists">Update filter lists now</sys:String>
+    <sys:String x:Key="Settings.ExceptionsHeader">SITE EXCEPTIONS</sys:String>
+    <sys:String x:Key="Settings.BrowsingHeader">BROWSING</sys:String>
+    <sys:String x:Key="Settings.SearchEngine">Search engine</sys:String>
+    <sys:String x:Key="Settings.RestoreTabs">Reopen my tabs on startup</sys:String>
+    <sys:String x:Key="Settings.AskDownload">Ask where to save each download</sys:String>
+    <sys:String x:Key="Settings.TranslationHeader">TRANSLATION (ONLINE)</sys:String>
+    <sys:String x:Key="Settings.TranslationDesc">Translation sends the selected text to the provider below. No key is bundled with Aqua; paste your own if the server requires one.</sys:String>
+    <sys:String x:Key="Settings.TranslateInto">Translate into</sys:String>
+    <sys:String x:Key="Settings.TestConnection">Test connection</sys:String>
+    <sys:String x:Key="Settings.PrivacyHeader">PRIVACY</sys:String>
+    <sys:String x:Key="Settings.ClearHistory">Clear history</sys:String>
+    <sys:String x:Key="Settings.ClearDownloads">Clear download records</sys:String>
+    <sys:String x:Key="Settings.ClearSiteData">Clear site data</sys:String>
+    <sys:String x:Key="Settings.PrivacyDesc">Clear site data removes cookies and cache for the current profile. Private tabs never record history.</sys:String>
+
+
+    <!--  Bookmarks  -->
+    <sys:String x:Key="Settings.BookmarksHeader">BOOKMARKS</sys:String>
+    <sys:String x:Key="Settings.BookmarksDesc">Export writes every bookmark and folder as a standard Netscape bookmarks file that other browsers can import. Import reads the same format and skips unsafe links.</sys:String>
+    <sys:String x:Key="Settings.ExportBookmarks">Export bookmarks</sys:String>
+    <sys:String x:Key="Settings.ImportBookmarks">Import bookmarks</sys:String>
+    <sys:String x:Key="Settings.BookmarksExported">Exported {0} bookmarks to {1}</sys:String>
+    <sys:String x:Key="Settings.BookmarksImported">Imported {0} bookmarks, skipped {1}</sys:String>
+    <sys:String x:Key="Settings.BookmarksFailed">Bookmarks file could not be used: {0}</sys:String>
+    <sys:String x:Key="Settings.EngineNative">Engine: brave/adblock-rust (native)</sys:String>
+    <sys:String x:Key="Settings.EngineManaged">Engine: built-in managed engine - native library not loaded</sys:String>
+
+    <!--  About / Ownership  -->
+    <sys:String x:Key="Settings.AboutHeader">ABOUT</sys:String>
+    <sys:String x:Key="Settings.AboutApp">Aqua Browser — Version 1.0.0</sys:String>
+    <sys:String x:Key="Settings.AboutCopyright">Copyright © 2026 Malek Ashour (مالك عاشور). All rights reserved.</sys:String>
+
+    <sys:String x:Key="History.Title">History</sys:String>
+    <sys:String x:Key="History.Clear">Clear all</sys:String>
+    <sys:String x:Key="History.Search">Search history (URL or title)</sys:String>
+    <sys:String x:Key="Downloads.Title">Downloads</sys:String>
+    <sys:String x:Key="Downloads.Clear">Clear list</sys:String>
+    <sys:String x:Key="Translation.Title">Translation</sys:String>
+    <sys:String x:Key="Translation.Copy">Copy</sys:String>
+    <sys:String x:Key="Translation.Original">ORIGINAL</sys:String>
+    <sys:String x:Key="Translation.Translated">TRANSLATED</sys:String>
+    <sys:String x:Key="Reader.Title">Reader Mode</sys:String>
+    <sys:String x:Key="Permission.Title">Permission request - Aqua</sys:String>
+    <sys:String x:Key="Permission.Remember">Remember for this site</sys:String>
+    <sys:String x:Key="Permission.Allow">Allow</sys:String>
+    <sys:String x:Key="Permission.Deny">Deny</sys:String>
+    <sys:String x:Key="Common.Close">Close (Esc)</sys:String>
+    <sys:String x:Key="Common.Remove">Remove</sys:String>
+    <sys:String x:Key="Common.Add">Add site</sys:String>
+    <sys:String x:Key="Common.Cancel">Cancel</sys:String>
+</ResourceDictionary>

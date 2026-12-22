@@ -1,0 +1,597 @@
+<Window x:Class="Aqua.Browser.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Name="Root"
+        Title="Aqua"
+        Width="1180" Height="760" MinWidth="760" MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None" AllowsTransparency="False"
+        ResizeMode="CanResize"
+        Background="{StaticResource WindowGlassBrush}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        FontFamily="{StaticResource UiFontFamily}">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="36"
+                      ResizeBorderThickness="6"
+                      GlassFrameThickness="0"
+                      CornerRadius="12"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!--  Sidebar width animation uses code-behind; only styles live here  -->
+        <Style x:Key="IconPath" TargetType="Path">
+            <Setter Property="Stroke" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="StrokeThickness" Value="1.6" />
+            <Setter Property="StrokeStartLineCap" Value="Round" />
+            <Setter Property="StrokeEndLineCap" Value="Round" />
+            <Setter Property="StrokeLineJoin" Value="Round" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="RenderOptions.EdgeMode" Value="Aliased" />
+        </Style>
+
+        <!--  Round icon buttons (toolbar / sidebar rows): transparent, hover highlight  -->
+        <Style x:Key="IconButton" TargetType="Button">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="Padding" Value="7" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="500" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="16">
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                                <Setter Property="Cursor" Value="Arrow" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{StaticResource NavButtonHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{StaticResource NavButtonActiveBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  Shield toggle button (active state glows, like the reference)  -->
+        <Style x:Key="ShieldButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="on">
+                    <Setter Property="Background" Value="{StaticResource NavButtonActiveBrush}" />
+                    <Setter Property="ToolTip" Value="Aqua Shield is ON — click to pause" />
+                </Trigger>
+                <Trigger Property="Tag" Value="off">
+                    <Setter Property="Opacity" Value="0.65" />
+                    <Setter Property="ToolTip" Value="Aqua Shield is OFF" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!--  Window caption buttons (minimize / maximize / close)  -->
+        <Style x:Key="CaptionButton" TargetType="Button">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2289C8E8" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  Sidebar navigation item (vertical list, like the reference)  -->
+        <Style x:Key="NavItemButton" TargetType="Button">
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+            <Setter Property="Padding" Value="9,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1.2" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="True" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="500" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{StaticResource NavButtonHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  Active nav item: white pill with a teal border and a soft glow  -->
+        <Style x:Key="NavItemButtonActive" TargetType="Button" BasedOn="{StaticResource NavItemButton}">
+            <Setter Property="Background" Value="{StaticResource NavItemActiveSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource NavItemActiveBorderBrush}" />
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#4FC3D9" BlurRadius="10" ShadowDepth="0" Opacity="0.35" />
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  Tab item template: horizontal pill in the title bar  -->
+        <DataTemplate x:Key="TabItemTemplate">
+            <Button x:Name="TabButton" Click="OnTabClicked" Tag="{Binding}"
+                    Height="30" Width="214" Cursor="Hand"
+                    WindowChrome.IsHitTestVisibleInChrome="True"
+                    Background="Transparent" BorderThickness="0"
+                    HorizontalContentAlignment="Stretch"
+                    ToolTip="{Binding Title}">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{StaticResource TabActiveBrush}"
+                                CornerRadius="10,10,0,0"
+                                BorderThickness="1,1,1,0" BorderBrush="{StaticResource TabActiveBorderBrush}">
+                            <Grid Margin="10,0,4,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="18" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="22" />
+                                </Grid.ColumnDefinitions>
+                                <ContentControl Grid.Column="0" Content="{Binding Favicon}" Height="16" Width="16"
+                                                VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" Margin="4,0,4,0" />
+                                <Button x:Name="CloseTab" Grid.Column="2" Click="OnTabClose"
+                                        Tag="{Binding}" Width="18" Height="18"
+                                        Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                        WindowChrome.IsHitTestVisibleInChrome="True"
+                                        ToolTip="{DynamicResource Tabs.Close}">
+                                    <Path Data="{StaticResource IconClose}" Style="{StaticResource IconPath}"
+                                          StrokeThickness="1.3" Width="9" Height="9" />
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Bd" Background="Transparent" CornerRadius="4">
+                                                <ContentPresenter HorizontalAlignment="Center"
+                                                                  VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger SourceName="Bd" Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background"
+                                                            Value="{StaticResource TabHoverBrush}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsPrivate}" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush"
+                                        Value="#663FC8E8" />
+                            </DataTrigger>
+                            <Trigger SourceName="Bd" Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background"
+                                        Value="{StaticResource TabHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Border CornerRadius="12" BorderThickness="1"
+            BorderBrush="{StaticResource SidebarBorderBrush}"
+            ClipToBounds="True">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="36" />
+                <RowDefinition Height="44" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!--  ===== Title bar: window controls (left) + horizontal tabs =====  -->
+            <Grid Grid.Row="0" Background="{StaticResource TitleBarSurfaceBrush}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <Button Style="{StaticResource CaptionButton}" Click="OnMinimize" ToolTip="Minimize">
+                        <Path Data="M5 12 H19" Style="{StaticResource IconPath}" StrokeThickness="1.2"
+                              Width="10" Height="10" />
+                    </Button>
+                    <Button Style="{StaticResource CaptionButton}" Click="OnMaximize" ToolTip="Maximize">
+                        <Border Width="9" Height="9" BorderThickness="1.2"
+                                BorderBrush="{StaticResource TextPrimaryBrush}" />
+                    </Button>
+                    <Button Style="{StaticResource CaptionButton}" Click="OnCloseApp" ToolTip="Close">
+                        <Path Data="M6.5 6.5 L17.5 17.5 M17.5 6.5 L6.5 17.5" Style="{StaticResource IconPath}"
+                              StrokeThickness="1.2" Width="10" Height="10" />
+                    </Button>
+                </StackPanel>
+
+                <ScrollViewer Grid.Column="1" x:Name="TabsList" VerticalAlignment="Bottom"
+                              VerticalScrollBarVisibility="Disabled"
+                              HorizontalScrollBarVisibility="Hidden">
+                    <StackPanel Orientation="Horizontal">
+                        <ItemsControl ItemsSource="{Binding Tabs}" ItemTemplate="{StaticResource TabItemTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <Button x:Name="NewTabButton" Click="OnNewTab" Margin="6,0,4,2"
+                                Width="28" Height="28" VerticalAlignment="Bottom"
+                                Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                WindowChrome.IsHitTestVisibleInChrome="True"
+                                ToolTip="{DynamicResource Tabs.New}">
+                            <Path Data="{StaticResource IconPlus}" Style="{StaticResource IconPath}"
+                                  StrokeThickness="1.6" Width="13" Height="13" />
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Bd" Background="Transparent" CornerRadius="6">
+                                        <ContentPresenter HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background"
+                                                    Value="{StaticResource TabHoverBrush}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!--  ===== Toolbar: nav buttons + centered omnibox + right actions =====  -->
+            <Border Grid.Row="1" Background="{StaticResource ToolbarSurfaceBrush}"
+                    BorderBrush="{StaticResource ToolbarBorderBrush}" BorderThickness="0,0,0,1">
+                <Grid Margin="6,0,10,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource IconButton}" Click="OnBack"
+                                ToolTip="{DynamicResource Nav.Back}">
+                            <Path Data="{StaticResource IconBack}" Style="{StaticResource IconPath}"
+                                  Width="16" Height="16" />
+                        </Button>
+                        <Button Style="{StaticResource IconButton}" Click="OnForward" Margin="2,0,0,0"
+                                ToolTip="{DynamicResource Nav.Forward}">
+                            <Path Data="{StaticResource IconForward}" Style="{StaticResource IconPath}"
+                                  Width="16" Height="16" />
+                        </Button>
+                        <Button Style="{StaticResource IconButton}" Click="OnReload" Margin="2,0,0,0"
+                                ToolTip="{DynamicResource Nav.Reload}">
+                            <Path Data="{StaticResource IconReload}" Style="{StaticResource IconPath}"
+                                  Width="16" Height="16" />
+                        </Button>
+                        <Button Style="{StaticResource IconButton}" Click="OnHome" Margin="2,0,0,0"
+                                ToolTip="{DynamicResource Nav.Home}">
+                            <Path Data="{StaticResource IconHome}" Style="{StaticResource IconPath}"
+                                  Width="16" Height="16" />
+                        </Button>
+                    </StackPanel>
+
+                    <!--  Omnibox: lock + address + page actions (like the reference)  -->
+                    <Border Grid.Column="1" x:Name="AddressShell" Height="32" Margin="12,0"
+                            MaxWidth="640" CornerRadius="16"
+                            Background="{StaticResource AddressBarSurfaceBrush}"
+                            BorderBrush="{StaticResource AddressBarBorderBrush}" BorderThickness="1"
+                            VerticalAlignment="Center">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#14587A" BlurRadius="10" ShadowDepth="1" Opacity="0.08" />
+                        </Border.Effect>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="32" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Path Grid.Column="0" x:Name="SecureIcon"
+                                  Data="{StaticResource IconLock}" Style="{StaticResource IconPath}"
+                                  StrokeThickness="1.3" Width="12" Height="12" Margin="10,0,0,0" Opacity="0.7" />
+                            <TextBox x:Name="AddressBox" Grid.Column="1" Margin="0,0,4,0"
+                                     VerticalAlignment="Center" FontSize="13"
+                                     FlowDirection="LeftToRight"
+                                     Background="Transparent" BorderThickness="0"
+                                     Foreground="{StaticResource TextPrimaryBrush}"
+                                     CaretBrush="{StaticResource TextPrimaryBrush}"
+                                     VerticalContentAlignment="Center"
+                                     KeyDown="OnAddressKeyDown" GotFocus="OnAddressGotFocus"
+                                     LostFocus="OnAddressLostFocus" LostKeyboardFocus="OnAddressLostFocus" />
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource IconButton}" Click="OnBookmarkStar"
+                                        ToolTip="{DynamicResource Nav.Bookmark}">
+                                    <Path Data="{StaticResource IconStar}" Style="{StaticResource IconPath}"
+                                          StrokeThickness="1.4" Width="14" Height="14" />
+                                </Button>
+                                <Button x:Name="ShieldButton" Style="{StaticResource ShieldButton}"
+                                        Click="OnShieldToggle" Tag="on"
+                                        ToolTip="{DynamicResource Nav.Shield}">
+                                    <Path Data="{StaticResource IconShieldCheck}" Style="{StaticResource IconPath}"
+                                          StrokeThickness="1.4" Width="14" Height="14" />
+                                </Button>
+                                <Button Style="{StaticResource IconButton}" Click="OnReaderMode"
+                                        ToolTip="{DynamicResource Nav.Reader}">
+                                    <Path Data="{StaticResource IconBook}" Style="{StaticResource IconPath}"
+                                          StrokeThickness="1.4" Width="14" Height="14" />
+                                </Button>
+                                <Button Style="{StaticResource IconButton}" Click="OnTranslate"
+                                        ToolTip="{DynamicResource Nav.Translate}">
+                                    <Path Data="{StaticResource IconTranslate}" Style="{StaticResource IconPath}"
+                                          StrokeThickness="1.4" Width="14" Height="14" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource IconButton}" Click="OnShowShieldPanel"
+                                ToolTip="{DynamicResource Settings.Title}">
+                            <Path Data="{StaticResource IconUser}" Style="{StaticResource IconPath}"
+                                  StrokeThickness="1.4" Width="16" Height="16" />
+                        </Button>
+                        <Button x:Name="ShieldBadge" Click="OnShowShieldPanel" Margin="4,0,0,0"
+                                Height="26" Padding="9,0,10,0" Background="Transparent"
+                                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                                Cursor="Hand" VerticalAlignment="Center"
+                                ToolTip="{DynamicResource Shield.Badge}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconShieldCheck}"
+                                      Style="{StaticResource IconPath}" StrokeThickness="1.4"
+                                      Stroke="{StaticResource TextSecondaryBrush}"
+                                      Width="13" Height="13" />
+                                <TextBlock x:Name="ShieldBadgeCount" Text="0" FontSize="11"
+                                           Margin="5,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                            </StackPanel>
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Bd" Background="{StaticResource CardSurfaceBrush}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="13" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <Button Style="{StaticResource IconButton}" Click="OnToggleTheme"
+                                ToolTip="{DynamicResource Nav.Theme}">
+                            <Path x:Name="ThemeIcon" Data="{StaticResource IconSun}"
+                                  Style="{StaticResource IconPath}" Width="15" Height="15" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!--  ===== Main area: sidebar + content panel =====  -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="SidebarColumn" Width="220" MinWidth="56" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!--  Sidebar (vertical nav, like the reference)  -->
+                <Border Grid.Column="0" x:Name="Sidebar"
+                        Background="{StaticResource SidebarSurfaceBrush}"
+                        BorderBrush="{StaticResource SidebarBorderBrush}"
+                        BorderThickness="0,0,1,0">
+                    <Grid x:Name="SidebarGrid" Margin="10,8,10,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!--  Top row: panels toggle | collapse  -->
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Style="{StaticResource IconButton}" Click="OnShowHistory"
+                                    ToolTip="{DynamicResource Nav.History}">
+                                <Path Data="{StaticResource IconColumns}" Style="{StaticResource IconPath}"
+                                      Width="15" Height="15" />
+                            </Button>
+                            <Button Grid.Column="2" Style="{StaticResource IconButton}"
+                                    Click="OnToggleSidebar" ToolTip="{DynamicResource Sidebar.Toggle}">
+                                <Path x:Name="CollapseIcon" Data="{StaticResource IconCollapse}"
+                                      Style="{StaticResource IconPath}" Width="14" Height="14" />
+                            </Button>
+                        </Grid>
+
+                        <!--  Navigation items  -->
+                        <StackPanel Grid.Row="1" x:Name="NavRow" Margin="0,10,0,0">
+                            <Button x:Name="NavHomeBtn" Style="{StaticResource NavItemButtonActive}" Click="OnHome"
+                                    ToolTip="{DynamicResource Nav.Home}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconHome}" Style="{StaticResource IconPath}"
+                                          Stroke="{StaticResource NavItemIconActiveBrush}" Width="16" Height="16" />
+                                    <TextBlock Text="{DynamicResource Sidebar.Home}" FontSize="12" FontWeight="SemiBold" Margin="11,0,0,0"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavDashboardBtn" Style="{StaticResource NavItemButton}" Click="OnShowShieldPanel"
+                                    ToolTip="{DynamicResource Nav.Dashboard}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconGrid}" Style="{StaticResource IconPath}"
+                                          Stroke="{StaticResource NavItemIconBrush}" Width="16" Height="16" />
+                                    <TextBlock Text="{DynamicResource Sidebar.Dashboard}" FontSize="12" Margin="11,0,0,0"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavResearchBtn" Style="{StaticResource NavItemButton}" Click="OnNavResearch"
+                                    ToolTip="{DynamicResource Nav.Research}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconFish}" Style="{StaticResource IconPath}"
+                                          Stroke="{StaticResource NavItemIconBrush}" Width="16" Height="16" />
+                                    <TextBlock Text="{DynamicResource Sidebar.Research}" FontSize="12" Margin="11,0,0,0"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavDesignBtn" Style="{StaticResource NavItemButton}" Click="OnNavDesign"
+                                    ToolTip="{DynamicResource Nav.Design}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconLightbulb}" Style="{StaticResource IconPath}"
+                                          Stroke="{StaticResource NavItemIconBrush}" Width="16" Height="16" />
+                                    <TextBlock Text="{DynamicResource Sidebar.Design}" FontSize="12" Margin="11,0,0,0"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavTechBtn" Style="{StaticResource NavItemButton}" Click="OnNavTech"
+                                    ToolTip="{DynamicResource Nav.Tech}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconNews}" Style="{StaticResource IconPath}"
+                                          Stroke="{StaticResource NavItemIconBrush}" Width="16" Height="16" />
+                                    <TextBlock Text="{DynamicResource Sidebar.Tech}" FontSize="12" Margin="11,0,0,0"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="NavWorkspaceBtn" Style="{StaticResource NavItemButton}" Click="OnNavWorkspace"
+                                    ToolTip="{DynamicResource Nav.Workspace}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconBriefcase}" Style="{StaticResource IconPath}"
+                                          Stroke="{StaticResource NavItemIconBrush}" Width="16" Height="16" />
+                                    <TextBlock Text="{DynamicResource Sidebar.Workspace}" FontSize="12" Margin="11,0,0,0"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <!--  Bottom bar: new tab | downloads | settings  -->
+                        <StackPanel Grid.Row="3" Margin="0,4,0,0">
+                            <Separator Background="{StaticResource SidebarDividerBrush}" Height="1"
+                                       Margin="0,0,0,6" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" Style="{StaticResource IconButton}" Click="OnNewTab"
+                                        ToolTip="{DynamicResource Tabs.New}">
+                                    <Path Data="{StaticResource IconPlus}" Style="{StaticResource IconPath}"
+                                          Width="14" Height="14" />
+                                </Button>
+                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Margin="0,0,2,0"
+                                        Click="OnShowDownloads" ToolTip="{DynamicResource Nav.Downloads}">
+                                    <Path Data="{StaticResource IconDownload}" Style="{StaticResource IconPath}"
+                                          Width="15" Height="15" />
+                                </Button>
+                                <Button Grid.Column="3" Style="{StaticResource IconButton}"
+                                        Click="OnShowShieldPanel" ToolTip="{DynamicResource Settings.Title}">
+                                    <Path Data="{StaticResource IconGear}" Style="{StaticResource IconPath}"
+                                          StrokeThickness="1.5" Width="15" Height="15" />
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!--  Content panel  -->
+                <Border Grid.Column="1" Background="{StaticResource ContentPanelSurfaceBrush}"
+                        BorderBrush="{StaticResource ContentPanelBorderBrush}"
+                        BorderThickness="0" ClipToBounds="True">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!--  Status strip: hidden on home page for seamless full-bleed canvas  -->
+                        <Border Grid.Row="0" x:Name="StatusStrip" Height="22"
+                                Visibility="Collapsed"
+                                Background="{StaticResource ToolbarSurfaceBrush}" BorderThickness="0,0,0,1"
+                                BorderBrush="{StaticResource SidebarDividerBrush}"
+                                CornerRadius="0">
+                            <Grid Margin="12,0,12,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ProgressBar x:Name="LoadingBar" Grid.Column="0" Width="90" Height="3"
+                                             IsIndeterminate="True" Foreground="{StaticResource AccentBrush}"
+                                             Background="Transparent" BorderThickness="0"
+                                             Visibility="Collapsed" Margin="0,9,10,9" />
+                                <TextBlock x:Name="StatusText" Grid.Column="1" FontSize="11"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </Border>
+
+                        <!--  Web content host: all tab WebViews live here (airspace-safe)  -->
+                        <Grid Grid.Row="1" x:Name="PART_TabHost" Background="{StaticResource ContentHostSurfaceBrush}" />
+
+                        <!--  Overlay panels (history / bookmarks / downloads / settings)  -->
+                        <Grid Grid.Row="1" x:Name="PART_OverlayHost" Visibility="Collapsed" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
