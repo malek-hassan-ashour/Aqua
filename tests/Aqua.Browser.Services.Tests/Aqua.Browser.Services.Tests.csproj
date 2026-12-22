@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <!--  The native bridge built by CI, so the interop tests exercise the real DLL on Windows  -->
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT'">
+    <None Include="..\..\src\Aqua.Browser.Desktop\native\win-x64\*.dll"
+          CopyToOutputDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Aqua.Browser.Core\Aqua.Browser.Core.csproj" />
+    <ProjectReference Include="..\..\src\Aqua.Browser.Infrastructure\Aqua.Browser.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Aqua.Browser.Services\Aqua.Browser.Services.csproj" />
+  </ItemGroup>
+
+</Project>

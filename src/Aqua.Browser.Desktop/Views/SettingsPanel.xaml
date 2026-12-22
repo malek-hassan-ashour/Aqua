@@ -1,0 +1,203 @@
+<views:OverlayPanelBase x:Class="Aqua.Browser.Desktop.Views.SettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:Aqua.Browser.Desktop.Views">
+    <Grid Margin="24,18,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{DynamicResource Settings.Title}"
+                       Style="{StaticResource PanelTitleText}" />
+            <Button Grid.Column="1" Style="{StaticResource PanelCloseButton}"
+                    Click="OnCloseClick" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" Margin="0,14,0,0" VerticalScrollBarVisibility="Auto">
+            <StackPanel MinWidth="460" MaxWidth="560" HorizontalAlignment="Left">
+
+                <!--  ===== Appearance and language =====  -->
+                <TextBlock Text="{DynamicResource Settings.Appearance}" Style="{StaticResource PanelSectionHeader}" />
+                <Border Style="{StaticResource PanelRow}" Margin="0,8,0,5">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{DynamicResource Settings.Language}"
+                                   Style="{StaticResource PanelSettingLabel}" />
+                        <ComboBox Grid.Column="1" x:Name="LanguageBox"
+                                  SelectionChanged="OnLanguageChanged" Width="140">
+                            <ComboBoxItem Content="{DynamicResource Settings.English}" Tag="en" />
+                            <ComboBoxItem Content="{DynamicResource Settings.Arabic}" Tag="ar" />
+                        </ComboBox>
+                    </Grid>
+                </Border>
+
+                <!--  ===== Aqua Shield =====  -->
+                <TextBlock Text="{DynamicResource Settings.ShieldHeader}" Style="{StaticResource PanelSectionHeader}" />
+
+                <TextBlock Style="{StaticResource PanelSubText}"
+                           Text="{DynamicResource Settings.ShieldDesc}" />
+
+                <Border Style="{StaticResource PanelRow}" Margin="0,8,0,5">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Settings.ProtectionLevel}"
+                                       Style="{StaticResource PanelSettingLabel}" />
+                            <ComboBox Grid.Column="1" x:Name="ShieldLevelBox"
+                                      SelectionChanged="OnShieldLevelChanged" Width="140">
+                                <ComboBoxItem Content="{DynamicResource Settings.Balanced}" Tag="balanced" />
+                                <ComboBoxItem Content="{DynamicResource Settings.Strict}" Tag="strict" />
+                            </ComboBox>
+                        </Grid>
+                        <StackPanel Margin="0,10,0,0">
+                            <CheckBox x:Name="AdBlockBox" Content="{DynamicResource Settings.BlockAds}"
+                                      Checked="OnSettingToggled" Unchecked="OnSettingToggled" />
+                            <CheckBox x:Name="TrackerBox" Content="{DynamicResource Settings.BlockTrackers}"
+                                      Checked="OnSettingToggled" Unchecked="OnSettingToggled"
+                                      Margin="0,8,0,0" />
+                            <CheckBox x:Name="ThreatBox" Content="{DynamicResource Settings.WarnThreats}"
+                                      Checked="OnSettingToggled" Unchecked="OnSettingToggled"
+                                      Margin="0,8,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Button Style="{StaticResource PanelActionButton}" Content="{DynamicResource Settings.UpdateLists}"
+                        Click="OnUpdateLists" Margin="0,2,0,4"
+                        ToolTip="Download EasyList / EasyPrivacy from their official sources (needs internet)" />
+                <TextBlock x:Name="ShieldStatus" Style="{StaticResource PanelSubText}"
+                           Text="Filter lists update once a day in the background; the built-in list always works offline." />
+                <TextBlock x:Name="EngineStatus" Style="{StaticResource PanelSubText}"
+                           TextWrapping="Wrap" Margin="0,2,0,0" />
+
+                <!--  Exceptions  -->
+                <TextBlock Text="{DynamicResource Settings.ExceptionsHeader}" Style="{StaticResource PanelSectionHeader}" />
+                <Grid Margin="0,4,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="ExceptionBox" Grid.Column="0" Width="220"
+                             HorizontalAlignment="Left" Style="{StaticResource PanelInput}" />
+                    <Button Grid.Column="1" Style="{StaticResource PanelActionButton}"
+                            Content="{DynamicResource Common.Add}" Click="OnAddException" Margin="8,0,0,0"
+                            ToolTip="Disable Aqua Shield on this site (example.com)" />
+                </Grid>
+                <StackPanel x:Name="ExceptionsHost" />
+
+                <!--  ===== Browsing =====  -->
+                <TextBlock Text="{DynamicResource Settings.BrowsingHeader}" Style="{StaticResource PanelSectionHeader}" />
+                <Border Style="{StaticResource PanelRow}" Margin="0,8,0,5">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{DynamicResource Settings.SearchEngine}"
+                                   Style="{StaticResource PanelSettingLabel}" />
+                        <ComboBox Grid.Column="1" x:Name="SearchBox"
+                                   SelectionChanged="OnSearchProviderChanged" Width="140" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource PanelRow}" Margin="0,0,0,5">
+                    <StackPanel>
+                        <CheckBox x:Name="RestoreBox" Content="{DynamicResource Settings.RestoreTabs}"
+                                  Checked="OnSettingToggled" Unchecked="OnSettingToggled" />
+                        <CheckBox x:Name="AskSaveBox" Content="{DynamicResource Settings.AskDownload}"
+                                  Checked="OnSettingToggled" Unchecked="OnSettingToggled"
+                                  Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!--  ===== Translation =====  -->
+                <TextBlock Text="{DynamicResource Settings.TranslationHeader}" Style="{StaticResource PanelSectionHeader}" />
+                <TextBlock Style="{StaticResource PanelSubText}"
+                           Text="{DynamicResource Settings.TranslationDesc}" />
+                <Border Style="{StaticResource PanelRow}" Margin="0,8,0,5">
+                    <StackPanel>
+                        <TextBox x:Name="EndpointBox" Style="{StaticResource PanelInput}"
+                                  LostFocus="OnTranslationSettingChanged"
+                                  ToolTip="LibreTranslate-compatible endpoint URL" />
+                        <TextBox x:Name="ApiKeyBox" Style="{StaticResource PanelInput}"
+                                 Margin="0,8,0,0" LostFocus="OnTranslationSettingChanged"
+                                 ToolTip="Optional API key (stored locally only)" />
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource Settings.TranslateInto}"
+                                       Style="{StaticResource PanelSettingLabel}" />
+                            <TextBox Grid.Column="1" x:Name="TargetLangBox"
+                                     Style="{StaticResource PanelInput}" Width="70"
+                                     Margin="8,0,0,0" HorizontalAlignment="Left"
+                                     LostFocus="OnTranslationSettingChanged"
+                                     ToolTip="Language code, e.g. en, ar, fr" />
+                            <Button Grid.Column="2" Style="{StaticResource PanelActionButton}"
+                                    Content="{DynamicResource Settings.TestConnection}" Click="OnTestTranslation" />
+                        </Grid>
+                        <TextBlock x:Name="TranslationStatus" Style="{StaticResource PanelSubText}"
+                                   Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!--  ===== Bookmarks =====  -->
+                <TextBlock Text="{DynamicResource Settings.BookmarksHeader}" Style="{StaticResource PanelSectionHeader}" />
+                <TextBlock Style="{StaticResource PanelSubText}" TextWrapping="Wrap"
+                           Text="{DynamicResource Settings.BookmarksDesc}" />
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Style="{StaticResource PanelActionButton}"
+                            Content="{DynamicResource Settings.ExportBookmarks}"
+                            Click="OnExportBookmarks" Margin="0,0,6,4" />
+                    <Button Style="{StaticResource PanelActionButton}"
+                            Content="{DynamicResource Settings.ImportBookmarks}"
+                            Click="OnImportBookmarks" Margin="0,0,6,4" />
+                </StackPanel>
+                <TextBlock x:Name="BookmarkStatus" Style="{StaticResource PanelSubText}"
+                           TextWrapping="Wrap" Margin="0,4,0,0" />
+
+                <!--  ===== Privacy =====  -->
+                <TextBlock Text="{DynamicResource Settings.PrivacyHeader}" Style="{StaticResource PanelSectionHeader}" />
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource PanelDangerButton}" Content="{DynamicResource Settings.ClearHistory}"
+                            Click="OnClearHistory" Margin="0,0,6,4" />
+                    <Button Style="{StaticResource PanelDangerButton}" Content="{DynamicResource Settings.ClearDownloads}"
+                            Click="OnClearDownloads" Margin="0,0,6,4" />
+                    <Button Style="{StaticResource PanelDangerButton}" Content="{DynamicResource Settings.ClearSiteData}"
+                            Click="OnClearProfile" Margin="0,0,6,4" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource PanelSubText}"
+                           Text="{DynamicResource Settings.PrivacyDesc}" />
+
+
+                <!--  ===== About / Copyright =====  -->
+                <TextBlock Text="{DynamicResource Settings.AboutHeader}" Style="{StaticResource PanelSectionHeader}" />
+                <Border Style="{StaticResource PanelRow}" Margin="0,8,0,8">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource Settings.AboutApp}"
+                                   FontSize="13.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimaryBrush}" />
+                        <TextBlock Text="{DynamicResource Settings.AboutCopyright}"
+                                   FontSize="12.5" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</views:OverlayPanelBase>

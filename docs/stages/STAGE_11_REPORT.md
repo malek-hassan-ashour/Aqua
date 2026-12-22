@@ -1,0 +1,3 @@
+# Stage 11 — Threat protection, privacy controls, data management
+
+Threat protection opt-in: hosts-format list URL setting; `HostsListParser` converts hosts to filter lines; warn interstitial with a "take me to safety" button; never claims real-time. PrivacyService clear operations wired into the settings panel: history, download records, permission grants, profile data (cookies + cache via `CoreWebView2Profile.ClearBrowsingDataAsync`). Permission prompts: origin-aware, remember option, cleared by the privacy control. URL redaction in logs. Private tabs: isolated profile + no history/session writes. Gate: PASS (unit level; dialogs need Windows).

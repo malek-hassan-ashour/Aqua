@@ -1,0 +1,19 @@
+bin/
+obj/
+out/
+artifacts/
+TestResults/
+*.user
+*.suo
+.vs/
+.idea/
+*.db
+*.db-wal
+*.db-shm
+data/
+logs/
+Thumbs.db
+.DS_Store
+
+# Rust build output
+native/aqua-adblock-ffi/target/

@@ -1,0 +1,41 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!--  ===== Aqua design tokens (measured from the approved design reference) =====  -->
+
+    <!--  Geometry  -->
+    <!--  CornerRadius tokens, used only on CornerRadius properties. As sys:Double they
+          could not be converted and threw at window load.  -->
+    <CornerRadius x:Key="RadiusWindow">12</CornerRadius>
+    <CornerRadius x:Key="RadiusPanel">10</CornerRadius>
+    <CornerRadius x:Key="RadiusControl">8</CornerRadius>
+    <sys:Double x:Key="SidebarWidth">220</sys:Double>
+    <sys:Double x:Key="SidebarCollapsedWidth">56</sys:Double>
+    <sys:Double x:Key="NavButtonSize">30</sys:Double>
+    <sys:Double x:Key="AddressBarHeight">34</sys:Double>
+    <sys:Double x:Key="TabItemHeight">36</sys:Double>
+    <sys:Double x:Key="GapSm">7</sys:Double>
+    <sys:Double x:Key="GapMd">14</sys:Double>
+    <Thickness x:Key="PanelPadding">14</Thickness>
+
+    <!--  Shared fixed colors (both themes)  -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#3BA7A5" />
+    <SolidColorBrush x:Key="AccentGradientStart" Color="#C3F0FF" />
+    <SolidColorBrush x:Key="AccentGradientEnd" Color="#3FC8E8" />
+    <SolidColorBrush x:Key="WhiteBrush" Color="#FFFFFF" />
+
+    <!--  Typography  -->
+    <!--  A FontFamily resource, not a string: WPF converts a comma separated family list at
+          set time and throws, which failed the whole window at parse time. Segoe UI ships
+          with Windows 10 and 11, so one family is enough.  -->
+    <FontFamily x:Key="UiFontFamily">Segoe UI</FontFamily>
+    <sys:Double x:Key="FontSizeLogo">23</sys:Double>
+    <sys:Double x:Key="FontSizeNormal">13</sys:Double>
+    <sys:Double x:Key="FontSizeSmall">12</sys:Double>
+    <sys:Double x:Key="FontSizeTitle">15</sys:Double>
+
+    <!--  Icon defaults  -->
+    <sys:Double x:Key="IconSize">18</sys:Double>
+    <sys:Double x:Key="IconStroke">1.6</sys:Double>
+</ResourceDictionary>

@@ -1,0 +1,37 @@
+<views:OverlayPanelBase x:Class="Aqua.Browser.Desktop.Views.HistoryPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:Aqua.Browser.Desktop.Views">
+    <Grid Margin="24,18,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!--  Header  -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{DynamicResource History.Title}" Style="{StaticResource PanelTitleText}" />
+            <Button Grid.Column="1" Style="{StaticResource PanelDangerButton}"
+                    Content="{DynamicResource History.Clear}" Click="OnClearAll" Margin="0,0,10,0"
+                    ToolTip="Delete the entire browsing history" />
+            <Button Grid.Column="2" Style="{StaticResource PanelCloseButton}"
+                    Click="OnCloseClick" />
+        </Grid>
+
+        <!--  Search  -->
+        <TextBox Grid.Row="1" x:Name="SearchBox" Margin="0,14,0,10" Width="320"
+                 HorizontalAlignment="Left" Style="{StaticResource PanelInput}"
+                 TextChanged="OnSearchChanged" />
+
+        <!--  Entries  -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="ListHost" />
+        </ScrollViewer>
+    </Grid>
+</views:OverlayPanelBase>

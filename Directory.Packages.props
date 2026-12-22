@@ -1,0 +1,30 @@
+<Project>
+  <PropertyGroup>
+    <CommunityToolkitMvvm>8.4.2</CommunityToolkitMvvm>
+    <MicrosoftWebWebView2>1.0.4402.50</MicrosoftWebWebView2>
+    <MicrosoftExtensionsHosting>10.0.16</MicrosoftExtensionsHosting>
+    <MicrosoftExtensionsLogging>10.0.16</MicrosoftExtensionsLogging>
+    <MicrosoftExtensionsHttp>10.0.16</MicrosoftExtensionsHttp>
+    <MicrosoftExtensionsDependencyInjection>10.0.16</MicrosoftExtensionsDependencyInjection>
+    <MicrosoftDataSqlite>10.0.16</MicrosoftDataSqlite>
+    <AngleSharp>1.11.3</AngleSharp>
+    <Xunit>2.9.3</Xunit>
+    <XunitRunnerVisualStudio>4.0.2</XunitRunnerVisualStudio>
+    <MicrosoftNetTestSdk>18.13.0</MicrosoftNetTestSdk>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="$(CommunityToolkitMvvm)" />
+    <PackageVersion Include="Microsoft.Web.WebView2" Version="$(MicrosoftWebWebView2)" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="$(MicrosoftExtensionsHosting)" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="$(MicrosoftExtensionsLogging)" />
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="$(MicrosoftExtensionsHttp)" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="$(MicrosoftExtensionsLogging)" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(MicrosoftExtensionsDependencyInjection)" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="$(MicrosoftExtensionsDependencyInjection)" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="$(MicrosoftDataSqlite)" />
+    <PackageVersion Include="AngleSharp" Version="$(AngleSharp)" />
+    <PackageVersion Include="xunit" Version="$(Xunit)" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="$(XunitRunnerVisualStudio)" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdk)" />
+  </ItemGroup>
+</Project>

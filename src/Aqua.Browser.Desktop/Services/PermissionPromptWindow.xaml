@@ -1,0 +1,30 @@
+<Window x:Class="Aqua.Browser.Desktop.Services.PermissionPromptWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Permission request — Aqua"
+        Width="430" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStyle="ToolWindow"
+        Background="#F2FBFE">
+    <Border Margin="18" Padding="4">
+        <StackPanel>
+            <TextBlock x:Name="SiteName" FontSize="15" FontWeight="SemiBold" Foreground="#12303F"
+                       Margin="0,0,0,6" />
+            <TextBlock x:Name="Capability" FontSize="13" Foreground="#3E6376" TextWrapping="Wrap"
+                       Margin="0,0,0,14" />
+            <TextBlock Text="You can change this any time in Settings → Privacy."
+                       FontSize="11.5" Foreground="#7FABCE" TextWrapping="Wrap"
+                       Margin="0,0,0,10" />
+            <CheckBox x:Name="RememberBox" Content="Remember for this site"
+                      FontSize="12.5" Foreground="#3E6376" Margin="0,0,0,12" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="DenyButton" Content="Deny" Width="92" Height="32"
+                        Margin="0,0,8,0" Click="OnDeny" />
+                <Button x:Name="AllowButton" Content="Allow" Width="92" Height="32"
+                        Background="#3BADE9" Foreground="#06202B" FontWeight="SemiBold"
+                        Click="OnAllow" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
