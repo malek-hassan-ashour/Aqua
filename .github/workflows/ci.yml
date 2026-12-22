@@ -83,6 +83,25 @@ jobs:
           -p:IncludeAllContentForSelfExtract=true -p:DebugType=none
           -o artifacts/win-x64-singlefile
 
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found at $iscc" }
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $src = (Resolve-Path 'artifacts/win-x64-selfcontained').Path
+          $out = (Resolve-Path 'artifacts').Path
+          $setup = Join-Path $out "Aqua-Setup-$env:AQUA_VERSION-x64.exe"
+          & $env:ISCC "/DMyAppVersion=$env:AQUA_VERSION" "/DMySourceDir=$src" "/DMyOutputDir=$out" 'installer\aqua.iss'
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          if (-not (Test-Path $setup)) { throw "installer was not produced at $setup" }
+          Get-Item $setup | Select-Object FullName, Length
+
       - name: Package zips and checksums
         shell: pwsh
         run: |
@@ -338,12 +357,33 @@ jobs:
           name: aqua-win-x64
           path: dist
 
-      - name: Create release with the Windows packages
+      # The release carries the installer only: not the portable exe, not the zips.
+      - name: Create release with the installer
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ls -l dist
-          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.exe dist/SHA256SUMS.txt \
+          setup=$(ls dist/Aqua-Setup-*-x64.exe | head -n 1)
+          if [ -z "$setup" ]; then echo "no installer in dist"; exit 1; fi
+          size=$(stat -c %s "$setup")
+          sha=$(sha256sum "$setup" | cut -d' ' -f1)
+          {
+            echo "Windows installer for Aqua ${GITHUB_REF_NAME#v}."
+            echo ""
+            echo "| File | Size | SHA-256 |"
+            echo "| --- | --- | --- |"
+            echo "| $(basename "$setup") | $size bytes | \`$sha\` |"
+            echo ""
+            echo "Requirements: Windows 10/11 x64 and the Microsoft Edge WebView2 Evergreen Runtime"
+            echo "(https://go.microsoft.com/fwlink/p/?LinkId=2124703). The installer detects a missing runtime"
+            echo "and warns before continuing; it never bundles it."
+            echo ""
+            echo "This build is unsigned, so Windows SmartScreen warns on first run. Choose \"More info\" then"
+            echo "\"Run anyway\" only if the SHA-256 above matches."
+          } > release-notes.md
+          cat release-notes.md
+          gh release create "$GITHUB_REF_NAME" "$setup" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Aqua $GITHUB_REF_NAME" \
-            --generate-notes
+            --title "Aqua ${GITHUB_REF_NAME#v}" \
+            --notes-file release-notes.md \
+            --latest
