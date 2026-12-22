@@ -12,7 +12,7 @@ Categorized strictly per Section 3 of the integration specification.
 | `Microsoft.Extensions.Logging` | NuGet | `10.0.16` | MIT | Structured logging abstractions | Already integrated |
 | `Microsoft.Extensions.Http` | NuGet | `10.0.16` | MIT | Managed HTTP client factory | Already integrated |
 | `xunit` / `xunit.runner.visualstudio` / `Microsoft.NET.Test.Sdk` | NuGet (test-only) | `2.9.3` / `4.0.2` / `18.13.0` | Apache-2.0 / MIT | Automated unit testing | Already integrated |
-| **`brave/adblock-rust` (`adblock` crate)** | crates.io (`native/aqua-adblock-ffi/Cargo.toml`) | **0.14.0** (`Cargo.lock` pins the resolved tree) | MPL-2.0 | Native network & cosmetic ad-blocking engine | **Integrated**: Linux x64 build + interop tests `PASS`; Windows DLL built by CI (`BLOCKED` in the Linux run) |
+| **`brave/adblock-rust` (`adblock` crate)** | crates.io (`native/aqua-adblock-ffi/Cargo.toml`) | **0.14.0** (`Cargo.lock` pins the resolved tree) | MPL-2.0 | Native network & cosmetic ad-blocking engine | **Integrated**: Linux x64 and Windows (CI) builds + interop tests `PASS` |
 | **`serde_json`** | crates.io (`native/aqua-adblock-ffi/Cargo.toml`) | **1.0.157** | MIT OR Apache-2.0 | Serialize cosmetic resources across C ABI | `PASS` |
 | `AngleSharp` | NuGet (`Directory.Packages.props`) | **1.11.3** | MIT | HTML5 parser for Reader Mode | **Installed and used by `ArticleExtractor`; tests `PASS`** |
 

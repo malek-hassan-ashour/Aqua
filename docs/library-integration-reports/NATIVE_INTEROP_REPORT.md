@@ -33,6 +33,10 @@ point is wrapped in `catch_unwind`).
 - Linux x64 `cargo build --release`: `PASS`.
 - `NativeShieldInteropTests` against the Linux build: `PASS` — a matching ad request is blocked, a normal request
   and an `@@` exception are allowed, site-specific cosmetic selectors are returned, garbage rules do not crash.
-- Windows `x86_64-pc-windows-msvc` build and DLL load: `BLOCKED` in this environment (no MSVC toolchain on Linux).
-  The CI job now builds it on `windows-latest` before `dotnet build`, and the Services test project copies the DLL
-  into its output on Windows so the same tests run against the real DLL there.
+- Windows `x86_64-pc-windows-msvc` build: `PASS` in CI. `aqua_adblock_ffi.dll`, 3,222,016 bytes, built on
+  `windows-latest` before `dotnet build`; the Services test project copies it into its output so the same interop
+  tests run against the real DLL. Run: https://github.com/malek-hassan-ashour/Aqua/actions/runs/51056446023
+- Windows runtime load: `PASS`. The launched app logged
+  "Aqua Shield engines ready. Ads: 58804 rules, Trackers: 56198 rules, Threat: 0 rules, Engine:
+  brave/adblock-rust native engine loaded (84543 filter lines)" for the single-file, self-contained and
+  framework-dependent packages.
